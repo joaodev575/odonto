@@ -1,65 +1,90 @@
-import Image from "next/image";
+"use client";
+
+import { type FormEvent } from "react";
+import { useRouter } from "next/navigation";
+
+import Footer from "@/components/Footer";
 
 export default function Home() {
+  const router = useRouter();
+ 
+  // connect api for system login
+
+  const handleLogin = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+    const username = formData.get("user");
+    const password = formData.get("password");
+
+
+    try {
+      const response = await fetch("http://localhost:3333/login", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ username, password }),
+      });
+
+      const responseContentType = response.headers.get("content-type") ?? "";
+      const data = responseContentType.includes("application/json")
+        ? await response.json()
+        : await response.text();
+
+      if (response.ok) {
+        console.log("Login successful:", data);
+        router.push("/dashboard");
+      } else {
+        console.error("Login failed:", data);
+      }
+    }
+    catch (error) {
+      console.error("An error occurred:", error);
+    }
+
+    // fazer verificação se a api esta conctada com sistema com front e back end
+
+    const apiConnected = await fetch("http://localhost:3333/", {
+      method: "GET",
+    }).then((res) => res.ok).catch(() => false);
+  
+  
+    if (apiConnected) {
+      console.log("API is connected");
+    } else {
+      console.error("API is not connected");
+    }
+  }
+
+
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <>
+      <div className="flex min-h-screen flex-col items-center justify-center p-24 bg-white text-black">
+        <div className="w-full max-w-sm p-12 bg-white border border-gray-200 rounded-lg shadow-md ">
+          <h5 className="mb-2 text-2xl font-bold tracking-tight text-gray-900 text-center">Login</h5>
+          <form className="space-y-4" onSubmit={handleLogin}>
+            <div>
+              <label htmlFor="user" className="block mb-2 text-sm font-medium text-gray-900">Nome de Usuário:</label>
+              <input type="text" id="user" name="user" className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-[#0afac6] focus:border-[#0afac6] block w-full p-2.5" placeholder="Digite seu nome de usuário" />
+            </div>
+            <div>
+              <label htmlFor="password" className="block mb-2 text-sm font-medium text-gray-900">Senha:</label>
+              <input type="password" id="password" name="password" className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-[#0afac6] focus:border-[#0afac6] block w-full p-2.5" placeholder="••••••••" />
+            </div>
+            <div >
+              <p className="text-sm text-gray-500">
+                <a href="#" className="font-medium text-black">
+                  Esqueceu sua senha?
+                </a>
+              </p>
+            </div>
+            <button type="submit" className="pt-3.5 w-full bg-[#0afac6] hover:bg-[#08d3a6] focus:ring-[#08d3a6] font-medium rounded-lg text-sm px-5 py-2.5 text-center cursor-pointer">Login</button>
+          </form>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
-  );
+      </div>
+      <Footer />
+    </>
+  )
+
 }
